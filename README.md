@@ -8,6 +8,76 @@ Integrantes
 
 - David Felipe Batanero Molina (20241020092)
 
+# Patrones de Diseño y Mejoras para el Proyecto "Bot de Correo Spam"
+
+## Patrones de Diseño Utilizados
+
+El proyecto implementa varios patrones de diseño comunes en aplicaciones Python, organizados en una arquitectura modular:
+
+### 1. **Modelo-Vista-Controlador (MVC)**
+- **Modelo**: `ConexionJSON` maneja el acceso a datos (JSON para credenciales y filtros).
+- **Vista**: `Menu` gestiona la interfaz de usuario por consola.
+- **Controlador**: Clases como `ControlPrincipal`, `ControlCorreo`, `ControlFiltro` coordinan la lógica de negocio.
+
+### 2. **Fachada (Facade)**
+- `ControlPrincipal` actúa como fachada, simplificando el acceso a módulos complejos (conexión, filtros, reportes).
+
+### 3. **Estrategia (Strategy)**
+- En `procesar_correos`, se selecciona dinámicamente la acción ("eliminar" o "marcar") basada en parámetros.
+
+### 4. **Método de Plantilla (Template Method)**
+- `leer_todos` en `ControlCorreo` define un flujo fijo para procesar correos, con variaciones en el manejo de partes MIME.
+
+### 5. **Enumeración (Enum)**
+- `Opciones` centraliza las opciones del menú, evitando errores por cadenas literales.
+
+### 6. **Comando (Command)**
+- Las opciones del menú encapsulan acciones específicas, ejecutadas en `ControlPrincipal.ejecutar`.
+
+### 7. **Singleton Implícito**
+- Instancias únicas de controladores en `ControlPrincipal`, aunque no estrictamente enforced.
+
+## Mejoras al Código
+
+### 1. **Manejo de Errores y Excepciones**
+- Agregar excepciones personalizadas (e.g., `CredencialesInvalidasError`).
+- Usar `logging` en lugar de `print` para errores y depuración.
+- Validar conexiones IMAP con reintentos automáticos.
+
+### 2. **Seguridad**
+- Enmascarar contraseñas en entrada/salida.
+- Usar variables de entorno o un gestor de secretos para credenciales (e.g., `python-dotenv`).
+- Evitar almacenar contraseñas en texto plano; considerar encriptación básica.
+
+### 3. **Rendimiento y Eficiencia**
+- Leer correos en lotes o con paginación para evitar cargar todos los mensajes en memoria.
+- Usar expresiones regulares compiladas para filtros de palabras clave.
+- Paralelizar procesamiento de correos con `concurrent.futures` si es necesario.
+
+### 4. **Calidad del Código**
+- Agregar type hints completos (e.g., `def leer_datos(self) -> dict | None`).
+- Implementar pruebas unitarias con `unittest` o `pytest` para clases críticas.
+- Refactorizar métodos largos (e.g., `procesar_correos`) en funciones auxiliares.
+
+### 5. **Arquitectura y Mantenibilidad**
+- Inyección de dependencias: Pasar instancias en lugar de crearlas en `__init__`.
+- Separar lógica de negocio de I/O (e.g., extraer validaciones a una capa de servicios).
+- Soporte para múltiples proveedores IMAP (no solo Gmail).
+
+### 6. **Interfaz de Usuario**
+- Mejorar el menú con librerías como `rich` para colores y tablas.
+- Agregar validación de entrada más robusta y mensajes de ayuda.
+
+### 7. **Documentación y Reportes**
+- Generar reportes en formatos adicionales (e.g., JSON, PDF con `reportlab`).
+- Agregar configuración externa para rutas de archivos.
+
+### 8. **Dependencias y Compatibilidad**
+- Actualizar requirements.txt con versiones fijas (e.g., `pandas==2.0.0`).
+- Agregar compatibilidad con Python 3.8+ y probar en múltiples entornos.
+
+Estas mejoras harían el código más robusto, seguro y escalable, manteniendo la simplicidad del proyecto.
+
 # Antipatrones de Software
 
 ## 1. God Object (Objeto Dios)
